@@ -5,6 +5,7 @@ import { SUBJECTS, SYLLABUS, SAMPLE_QUIZ, subjectById } from '../data.js';
 import { runAI, cleanMCQs, hasAI, friendlyError, AIError } from '../ai.js';
 import { toast, hbars, emptyState, ring } from '../ui.js';
 import { offlineQuestions } from '../quizbank.js';
+import { paperInfo, paperQuestions, allQuestions, PAPER_KINDS } from '../pyq.js';
 
 const DIFFICULTY = ['Foundation', 'Moderate', 'UPSC standard', 'Tough'];
 const PATTERNS = ['Statement-based', 'Pair matching', 'Statement-I / Statement-II', 'Direct'];
@@ -100,7 +101,10 @@ export function mount(el, params) {
               <div class="seg" role="group" aria-label="Number of offline questions">${OFFLINE_COUNTS.map((n) => `<button class="${cfg.offlineCount === n ? 'on' : ''}" data-ocount="${n}">${n}</button>`).join('')}</div>
               <button class="btn primary" data-offline>${icon('play', 15)} Start ${cfg.offlineCount}-question set</button>
             </div>
-          </div>` : ''}
+          </div>
+          <a class="offline-box" href="./#/pyq?kind=${cfg.mode === 'csat' ? 'csat' : 'gs1'}" style="text-decoration:none;color:inherit">
+            <div class="offline-head"><span class="mc-ico">${icon('bookmark', 17)}</span><div><b>Previous year papers ${icon('right', 13)}</b><span class="hint">Real UPSC Prelims ${cfg.mode === 'csat' ? 'CSAT' : 'GS Paper I'} questions from the last ten years, full papers or by subject.</span></div></div>
+          </a>` : ''}
         </div>
       </div>
       ${statsPanel()}
@@ -117,6 +121,7 @@ export function mount(el, params) {
     const bySub = {};
     mcq.forEach((q) => {
       const k = q.mode === 'csat' ? 'csat' : q.subject;
+      if (!k) return; // a full GS paper of previous year questions mixes subjects
       bySub[k] ||= { c: 0, t: 0 };
       bySub[k].c += q.correct;
       bySub[k].t += q.correct + q.wrong;
@@ -137,11 +142,11 @@ export function mount(el, params) {
   }
 
   function histRow(q) {
-    const s = q.mode === 'csat' ? subjectById('csat') : subjectById(q.subject);
+    const s = q.mode === 'csat' ? subjectById('csat') : q.subject ? subjectById(q.subject) : { short: 'GS Paper I', color: 'var(--accent)' };
     const right = q.mode === 'mains' ? (q.maxScore ? `${q.score}/${q.maxScore}` : `${q.total} Q`) : `${q.correct}/${q.total}`;
-    return `<button class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer" data-review="${q.id}" ${q.questions ? '' : 'disabled'}>
+    return `<button class="li" style="width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer" data-review="${q.id}" ${q.questions || (q.pyq && q.answers) ? '' : 'disabled'}>
       <span class="dot" style="background:${s.color}"></span>
-      <div class="li-main"><div class="li-title">${esc(q.topic || s.short)}</div><div class="li-sub">${MODES[q.mode].label}${q.sample ? ' · offline' : ''} · ${timeAgo(q.at)}</div></div>
+      <div class="li-main"><div class="li-title">${esc(q.topic || s.short)}</div><div class="li-sub">${MODES[q.mode].label}${q.pyq ? ' · PYQ' : q.sample ? ' · offline' : ''} · ${timeAgo(q.at)}</div></div>
       <b>${right}</b></button>`;
   }
 
@@ -226,9 +231,30 @@ export function mount(el, params) {
     window.scrollTo({ top: 0 });
   }
 
-  function startMCQ(questions, sample) {
-    session = { kind: cfg.mode, id: uid(), questions, answers: Array(questions.length).fill(null), review: [], cur: 0, startedAt: Date.now(), sample, practice: cfg.practice, meta: { ...cfg } };
+  function startMCQ(questions, sample, pyq = null) {
+    session = { kind: cfg.mode, id: uid(), questions, answers: Array(questions.length).fill(null), review: [], cur: 0, startedAt: Date.now(), sample, practice: cfg.practice, meta: { ...cfg }, pyq };
     phase = 'play';
+  }
+
+  /** Previous year questions: one paper (`2024-gs1`) in paper order, or a random mix from every year (`all-gs1`). */
+  async function startPYQ({ pyq, sub = '', count = 20, practice }) {
+    const [head, kind] = pyq.split('-');
+    const k = PAPER_KINDS[kind];
+    const info = head === 'all' ? null : paperInfo(pyq);
+    if (!k || (head !== 'all' && !info)) return;
+    let qs = info ? await paperQuestions(pyq, { subject: sub }) : shuffle(await allQuestions(kind, sub)).slice(0, Math.max(1, Number(count) || 20));
+    if (!el.isConnected) return;
+    if (!qs.length) { toast('These questions are coming soon', 'info'); location.hash = '#/pyq'; return; }
+    cfg.mode = k.mode;
+    if (practice !== undefined) cfg.practice = practice === '1';
+    const label = sub ? subjectById(sub).short : '';
+    const topic = info ? `PYQ ${info.year} · ${k.short}${label ? ' · ' + label : ''}` : `PYQ mix · ${label || k.short}`;
+    lastError = null;
+    startMCQ(qs, false, { id: info ? pyq : '', subject: sub });
+    session.meta.subject = kind === 'csat' ? 'csat' : sub;
+    session.meta.topic = topic;
+    draw();
+    window.scrollTo({ top: 0 });
   }
 
   /* ---------------- MCQ player ---------------- */
@@ -254,7 +280,7 @@ export function mount(el, params) {
     const a = s.answers[s.cur];
     const locked = s.practice && a !== null;
     const answered = s.answers.filter((x) => x !== null).length;
-    const sub = subjectById(s.kind === 'csat' ? 'csat' : s.meta.subject);
+    const sub = subjectById(s.kind === 'csat' ? 'csat' : q.subject || s.meta.subject);
     return `
     <div class="q-shell">
       <div class="card q-card">
@@ -300,7 +326,8 @@ export function mount(el, params) {
     });
     const score = +(correct * m.mark - wrong * m.neg).toFixed(2);
     s.result = { correct, wrong, skipped, score, maxScore: s.questions.length * m.mark, timeSec: Math.round((Date.now() - s.startedAt) / 1000) };
-    saveHistory({ mode: s.kind, subject: s.meta.subject, topic: s.meta.topic, total: s.questions.length, ...s.result, sample: s.sample, questions: s.questions, answers: s.answers });
+    const pyq = s.pyq ? { pyq: s.pyq.id || 'mix', pyqSubject: s.pyq.subject || '', pyqRefs: s.questions.map((q) => `${q.pyq}:${q.n}`) } : { questions: s.questions };
+    saveHistory({ mode: s.kind, subject: s.meta.subject, topic: s.meta.topic, total: s.questions.length, ...s.result, sample: s.sample, answers: s.answers, ...pyq });
     phase = 'result';
   }
 
@@ -308,9 +335,19 @@ export function mount(el, params) {
     const q = S().quizzes;
     q.unshift({ id: session.id, at: Date.now(), ...entry });
     // Keep full question data only for the most recent 30 attempts to save space.
-    q.forEach((x, i) => { if (i >= 30) { delete x.questions; delete x.answers; } });
+    q.forEach((x, i) => { if (i >= 30) { delete x.questions; delete x.answers; delete x.pyqRefs; } });
     if (q.length > 300) q.length = 300;
     commit();
+  }
+
+  /** Rebuild saved PYQ attempts from their `paper:number` references. */
+  async function pyqFromRefs(refs) {
+    const byPaper = {};
+    refs.forEach((r) => { const [id, n] = r.split(':'); (byPaper[id] ||= []).push(Number(n)); });
+    const found = {};
+    for (const [id, ns] of Object.entries(byPaper)) for (const q of await paperQuestions(id, { only: ns })) found[`${id}:${q.n}`] = q;
+    const qs = refs.map((r) => found[r]);
+    return qs.every(Boolean) ? qs : [];
   }
 
   /* ---------------- Result ---------------- */
@@ -485,14 +522,15 @@ export function mount(el, params) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if ('quit' in d) { if (confirm('Quit this quiz? Progress will be lost.')) { session = null; phase = 'setup'; draw(); } }
     else if ('new' in d) { session = null; phase = 'setup'; draw(); }
-    else if ('retake' in d) { startMCQ(session.questions, session.sample); draw(); }
+    else if ('retake' in d) { const m = session.meta; startMCQ(session.questions, session.sample, session.pyq); session.meta = m; draw(); }
     else if ('mistakes' in d) { saveMistakes(); b.disabled = true; }
     else if ('history' in d) { phase = 'history'; draw(); }
     else if ('back' in d) { phase = 'setup'; draw(); }
     else if ('clearHistory' in d) { if (confirm('Delete all quiz history?')) { S().quizzes = []; commit(); phase = 'setup'; draw(); } }
     else if (d.review) {
-      const h = S().quizzes.find((x) => x.id === d.review);
-      if (!h?.questions) return;
+      let h = S().quizzes.find((x) => x.id === d.review);
+      if (h && !h.questions && h.pyqRefs && h.answers) h = { ...h, questions: await pyqFromRefs(h.pyqRefs) }; // a copy: PYQ text isn't stored in history
+      if (!h?.questions?.length) return;
       if (h.mode === 'mains') {
         session = { kind: 'mains', id: uid(), questions: h.questions.map((q) => ({ ...q, showFw: false })), startedAt: Date.now(), meta: { ...cfg, subject: h.subject, topic: h.topic } };
         phase = 'mains';
@@ -543,11 +581,11 @@ export function mount(el, params) {
   window.addEventListener('yib:tick', onTick);
 
   if (phase === 'loading') phase = 'setup'; // a request was abandoned by navigating away
-  if (params.offline && (phase === 'setup' || phase === 'result' || phase === 'history')) { phase = 'setup'; session = null; }
+  if ((params.offline || params.pyq) && (phase === 'setup' || phase === 'result' || phase === 'history')) { phase = 'setup'; session = null; }
   draw();
-  if (params.offline) {
+  if (params.offline || params.pyq) {
     history.replaceState(null, '', '#/quiz'); // so a re-render or reload doesn't start another quiz
-    if (phase === 'setup') startOffline();
+    if (phase === 'setup') params.pyq ? startPYQ(params) : startOffline();
   }
   return () => {
     controller?.abort(); // don't leave a request running for a view that's gone
