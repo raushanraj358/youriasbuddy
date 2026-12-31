@@ -1,6 +1,6 @@
 import { S, commit } from '../store.js';
 import { icon } from '../icons.js';
-import { esc, uid, fmtClock, shuffle, wordCount, timeAgo, dateKey, addDays } from '../utils.js';
+import { esc, uid, fmtClock, fmtMin, shuffle, wordCount, timeAgo, dateKey, addDays } from '../utils.js';
 import { SUBJECTS, SYLLABUS, SAMPLE_QUIZ, subjectById } from '../data.js';
 import { runAI, cleanMCQs, hasAI, friendlyError, AIError } from '../ai.js';
 import { toast, hbars, emptyState, ring } from '../ui.js';
@@ -23,6 +23,10 @@ let phase = 'setup'; // setup | loading | play | result | mains
 let session = null;
 let lastError = null;
 let controller = null;
+
+const timeLeft = (s) => Math.max(0, s.startedAt + s.limitMs - Date.now());
+/** Countdown when the set has a time limit (PYQs), else time elapsed. */
+const clockText = (s) => fmtClock(s.limitMs ? timeLeft(s) : Date.now() - s.startedAt);
 
 export function mount(el, params) {
   if (params.note) {
@@ -251,6 +255,9 @@ export function mount(el, params) {
     const topic = info ? `PYQ ${info.year} · ${k.short}${label ? ' · ' + label : ''}` : `PYQ mix · ${label || k.short}`;
     lastError = null;
     startMCQ(qs, false, { id: info ? pyq : '', subject: sub });
+    // Countdown at UPSC's pace: the full paper gets its 2 hours; a subject set or mix gets the same time per question
+    // (GS I 1.2 min, CSAT 1.5 min). Runs in practice mode too. When it reaches zero the paper is submitted.
+    session.limitMs = Math.ceil(info && !sub ? k.minutes : qs.length * (k.minutes / k.count)) * 60e3;
     session.meta.subject = kind === 'csat' ? 'csat' : sub;
     session.meta.topic = topic;
     draw();
@@ -286,6 +293,7 @@ export function mount(el, params) {
       <div class="card q-card">
         <div class="row between" style="margin-bottom:6px">
           <span class="q-num">Question ${s.cur + 1} <span style="font-size:16px">/ ${n}</span></span>
+          ${s.limitMs ? `<span class="q-countdown mobile-only mono" data-clock title="Time left">${icon('clock', 14)}<span>${clockText(s)}</span></span>` : ''}
           <span class="row"><span class="tag"><span class="dot" style="background:${sub.color}"></span>${esc(sub.short)}</span>${q.concept ? `<span class="tag">${esc(q.concept)}</span>` : ''}</span>
         </div>
         <div class="progress" style="margin-bottom:22px"><i style="width:${(answered / n) * 100}%"></i></div>
@@ -300,7 +308,8 @@ export function mount(el, params) {
         <p class="hint" style="margin-top:14px">Shortcuts: <span class="kbd">A</span>–<span class="kbd">D</span> answer · <span class="kbd">←</span> <span class="kbd">→</span> navigate</p>
       </div>
       <div class="card" style="position:sticky;top:92px">
-        <div class="row between" style="margin-bottom:12px"><span class="eyebrow">Time</span><span class="mono" id="qClock" style="font-size:20px">${fmtClock(Date.now() - s.startedAt)}</span></div>
+        <div class="row between" style="margin-bottom:12px"><span class="eyebrow">${s.limitMs ? 'Time left' : 'Time'}</span><span class="mono q-clock" id="qClock" data-clock style="font-size:20px"><span>${clockText(s)}</span></span></div>
+        ${s.limitMs ? `<p class="hint" style="margin:-6px 0 12px">${fmtMin(Math.round(s.limitMs / 60e3))} for ${n} questions. The paper is submitted when time runs out.</p>` : ''}
         <div class="palette">${s.questions.map((qq, i) => {
           let c = '';
           if (s.practice && s.answers[i] !== null) c = s.answers[i] === qq.answer ? 'right' : 'wrong';
@@ -325,7 +334,8 @@ export function mount(el, params) {
       else wrong++;
     });
     const score = +(correct * m.mark - wrong * m.neg).toFixed(2);
-    s.result = { correct, wrong, skipped, score, maxScore: s.questions.length * m.mark, timeSec: Math.round((Date.now() - s.startedAt) / 1000) };
+    const spent = Date.now() - s.startedAt;
+    s.result = { correct, wrong, skipped, score, maxScore: s.questions.length * m.mark, timeSec: Math.round((s.limitMs ? Math.min(spent, s.limitMs) : spent) / 1000) };
     const pyq = s.pyq ? { pyq: s.pyq.id || 'mix', pyqSubject: s.pyq.subject || '', pyqRefs: s.questions.map((q) => `${q.pyq}:${q.n}`) } : { questions: s.questions };
     saveHistory({ mode: s.kind, subject: s.meta.subject, topic: s.meta.topic, total: s.questions.length, ...s.result, sample: s.sample, answers: s.answers, ...pyq });
     phase = 'result';
@@ -575,12 +585,34 @@ export function mount(el, params) {
   };
   document.addEventListener('keydown', onKey);
   const onTick = () => {
-    const c = el.querySelector('#qClock');
-    if (c && session) c.textContent = fmtClock(Date.now() - session.startedAt);
+    if (!session || phase !== 'play') return;
+    const s = session;
+    if (s.limitMs) {
+      const left = timeLeft(s);
+      if (left <= 0) {
+        submit();
+        draw();
+        window.scrollTo({ top: 0 });
+        toast('Time’s up', 'info', 'Your paper has been submitted.');
+        return;
+      }
+      for (const [mins, msg] of [[10, '10 minutes left'], [1, '1 minute left']]) {
+        if (left <= mins * 60e3 && s.limitMs > mins * 60e3 && !s.warned?.includes(mins)) {
+          (s.warned ||= []).push(mins);
+          toast(msg, 'remind', 'Mark the questions you’re sure of first.');
+        }
+      }
+    }
+    el.querySelectorAll('[data-clock]').forEach((c) => {
+      c.lastElementChild.textContent = clockText(s);
+      c.classList.toggle('low', !!s.limitMs && timeLeft(s) <= 10 * 60e3);
+      c.classList.toggle('critical', !!s.limitMs && timeLeft(s) <= 60e3);
+    });
   };
   window.addEventListener('yib:tick', onTick);
 
   if (phase === 'loading') phase = 'setup'; // a request was abandoned by navigating away
+  if (phase === 'play' && session?.limitMs && timeLeft(session) <= 0) { submit(); toast('Time’s up', 'info', 'Your paper was submitted while you were away.'); }
   if ((params.offline || params.pyq) && (phase === 'setup' || phase === 'result' || phase === 'history')) { phase = 'setup'; session = null; }
   draw();
   if (params.offline || params.pyq) {

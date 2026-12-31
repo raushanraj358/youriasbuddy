@@ -970,3 +970,12 @@ a.chip { text-decoration: none; }
   .nudge-text { flex-basis: calc(100% - 48px); }
   .nudge .btn { flex: 1; justify-content: center; }
 }
+
+/* ---------- PYQ countdown (views/quiz.js) ---------- */
+.q-countdown { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); }
+.q-clock.low, .q-countdown.low { color: var(--warn); }
+.q-countdown.low { background: var(--warn-soft); border-color: transparent; }
+.q-clock.critical, .q-countdown.critical { color: var(--bad); animation: qPulse 1s ease-in-out infinite; }
+.q-countdown.critical { background: var(--bad-soft); }
+@keyframes qPulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .q-clock.critical, .q-countdown.critical { animation: none; } }
