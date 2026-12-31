@@ -9,14 +9,14 @@ import { subjectById } from '../data.js';
 import { cloudConfigured } from '../config.js';
 
 const STATS = [
-  ['1,800', 'real UPSC Prelims questions', 'GS I + CSAT, 2016 and 2018–2026'],
+  ['1,980', 'real UPSC Prelims questions', 'GS I + CSAT, every year 2016–2026'],
   ['3,780', 'practice MCQs', '30 for every syllabus topic'],
   ['126', 'syllabus topics', 'with crisp key notes'],
   ['₹0', 'forever free', 'start without an account'],
 ];
 
 const FEATURES = [
-  ['pyq', 'bookmark', 'Previous year papers', 'Ten Prelims papers each of GS I and CSAT (2016 and 2018–2026), with answers and clear explanations. Take a full timed paper or practise by subject.', 'var(--accent-soft)', 'var(--accent)'],
+  ['pyq', 'bookmark', 'Previous year papers', 'Eleven years of Prelims GS I and CSAT (2016–2026), with answers and clear explanations. Take a full timed paper or practise by subject.', 'var(--accent-soft)', 'var(--accent)'],
   ['syllabus', 'book', 'Full syllabus with notes', 'Every GS topic, laid out the UPSC way, with key facts, Prelims angles, Mains angles and common traps.', 'var(--info-soft)', 'var(--info)'],
   ['quiz', 'sparkles', 'Quizzes, offline and AI', 'Thirty ready questions per topic that work without internet, plus free AI quizzes and Mains answer practice.', 'var(--good-soft)', 'var(--good)'],
   ['study', 'timer', 'Focus timer & analytics', 'Pomodoro or stopwatch by subject. See your hours, streaks and weekly trend at a glance.', 'var(--warn-soft)', 'var(--warn)'],
@@ -64,7 +64,7 @@ export function mount(el) {
       <div class="lp-hero-main">
         <div class="lp-pill"><span class="lp-dot"></span>Free · Start without signing up · Built for UPSC CSE</div>
         <h1>Your UPSC preparation, <br>finally in <em>one calm place.</em></h1>
-        <p class="lead">Ten real Prelims papers, notes for every syllabus topic, thousands of practice MCQs and a planner that keeps you consistent. Everything an aspirant needs, at zero cost.</p>
+        <p class="lead">Eleven years of real Prelims papers, notes for every syllabus topic, thousands of practice MCQs and a planner that keeps you consistent. Everything an aspirant needs, at zero cost.</p>
         <div class="lp-cta">
           <button class="btn accent lg" data-start>${icon('arrow', 18)} Start preparing free</button>
           <a class="btn lg lp-btn-ghost" href="#lp-try" data-scroll="lp-try">${icon('target', 18)} Try today’s real PYQ</a>
@@ -171,7 +171,7 @@ export function mount(el) {
         </div>
         <div class="lp-cta">
           <a class="btn accent" href="#/quiz?pyq=${paper.id}&practice=1">${icon('play', 16)} Solve the full ${paper.year} paper</a>
-          <a class="btn ghost" href="#/pyq">All ten papers ${icon('right', 15)}</a>
+          <a class="btn ghost" href="#/pyq">All eleven years ${icon('right', 15)}</a>
         </div>` : `<p class="hint" style="margin-top:12px">Answer key by YourIASBuddy, from the official UPSC paper.</p>`}`;
   }
 

@@ -103,7 +103,7 @@ export function mount(el, params) {
             </div>
           </div>
           <a class="offline-box" href="./#/pyq?kind=${cfg.mode === 'csat' ? 'csat' : 'gs1'}" style="text-decoration:none;color:inherit">
-            <div class="offline-head"><span class="mc-ico">${icon('bookmark', 17)}</span><div><b>Previous year papers ${icon('right', 13)}</b><span class="hint">Real UPSC Prelims ${cfg.mode === 'csat' ? 'CSAT' : 'GS Paper I'} questions from ten papers (2016 and 2018–2026), full papers or by subject.</span></div></div>
+            <div class="offline-head"><span class="mc-ico">${icon('bookmark', 17)}</span><div><b>Previous year papers ${icon('right', 13)}</b><span class="hint">Real UPSC Prelims ${cfg.mode === 'csat' ? 'CSAT' : 'GS Paper I'} questions from every paper since 2016, full papers or by subject.</span></div></div>
           </a>` : ''}
         </div>
       </div>

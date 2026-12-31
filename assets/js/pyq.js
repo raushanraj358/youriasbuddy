@@ -38,7 +38,7 @@ export const PAPER_KINDS = {
   csat: { label: 'CSAT (Paper II)', short: 'CSAT', count: 80, minutes: 120, mode: 'csat' },
 };
 
-// Official question papers on upsc.gov.in. UPSC doesn't host the 2017 papers any more, so the ten papers are 2016 and 2018–2026.
+// Official question papers on upsc.gov.in. UPSC no longer hosts the 2017 papers, so those link to the Wayback Machine's copy of UPSC's own PDFs.
 const SOURCES = {
   '2026-gs1': 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
   '2026-csat': 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
@@ -58,14 +58,16 @@ const SOURCES = {
   '2019-csat': 'https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-ii-13.pdf',
   '2018-gs1': 'https://www.upsc.gov.in/uploads/2026/09/QP-CSP-18-GS-I-C.pdf',
   '2018-csat': 'https://www.upsc.gov.in/uploads/2026/09/QP-CSP-18-GS-II-C.pdf',
+  '2017-gs1': 'https://web.archive.org/web/2018id_/http://www.upsc.gov.in/sites/default/files/CSP-17-GS_PAPER-1-C.pdf',
+  '2017-csat': 'https://web.archive.org/web/2018id_/http://www.upsc.gov.in/sites/default/files/CSP-17-GS_PAPER-II-C.pdf',
   '2016-gs1': 'https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-i-19.pdf',
   '2016-csat': 'https://www.upsc.gov.in/uploads/2026/07/general-studies-paper-ii-19.pdf',
 };
 
-export const YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2016];
+export const YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016];
 
 // Papers whose question file exists. Update when adding one.
-const READY = new Set(['2016-gs1', '2018-gs1', '2019-gs1', '2020-gs1', '2021-gs1', '2022-gs1', '2023-gs1', '2024-gs1', '2025-gs1', '2026-gs1', '2026-csat', '2025-csat', '2024-csat', '2023-csat', '2022-csat', '2021-csat', '2020-csat', '2019-csat', '2018-csat', '2016-csat']);
+const READY = new Set(['2016-gs1', '2018-gs1', '2019-gs1', '2020-gs1', '2021-gs1', '2022-gs1', '2023-gs1', '2024-gs1', '2025-gs1', '2026-gs1', '2026-csat', '2025-csat', '2024-csat', '2023-csat', '2022-csat', '2021-csat', '2020-csat', '2019-csat', '2018-csat', '2016-csat', '2017-gs1', '2017-csat']);
 
 export const paperId = (year, kind) => `${year}-${kind}`;
 export function paperInfo(id) {

@@ -34,7 +34,7 @@ const ROUTES = {
   magazines: { title: 'Magazines', icon: 'file', view: magazines, group: 'Learn', sub: 'Monthly current affairs magazines' },
   syllabus: { title: 'Study Material', icon: 'book', view: syllabus, group: 'Learn', tab: 'Study', sub: 'The UPSC CSE syllabus, topic by topic, with study notes' },
   quiz: { title: 'Quiz', icon: 'sparkles', view: quiz, group: 'Learn', tab: 'Quiz', sub: 'UPSC Prelims & Mains practice: AI-generated on any topic, or offline sets for every syllabus topic' },
-  pyq: { title: 'Previous Year Papers', icon: 'bookmark', view: pyq, group: 'Learn', sub: 'UPSC Prelims GS Paper I and CSAT, 2016 and 2018–2026, as MCQs' },
+  pyq: { title: 'Previous Year Papers', icon: 'bookmark', view: pyq, group: 'Learn', sub: 'UPSC Prelims GS Paper I and CSAT, 2016–2026, as MCQs' },
   notes: { title: 'Notes', icon: 'notes', view: notes, group: 'Learn', tab: 'Notes', sub: 'Your notebook with spaced revision' },
   resources: { title: 'Resources', icon: 'library', view: resources, group: 'Learn', sub: 'Curated sources and your own reading list' },
   profile: { title: 'Profile', icon: 'user', view: profile, group: 'You', sub: 'Your account, goal and journey so far' },
