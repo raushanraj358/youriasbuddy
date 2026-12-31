@@ -1,4 +1,4 @@
-import { S, commit, subscribe, daysToExam, journeyProgress, notesDue } from './store.js';
+import { S, commit, subscribe, daysToExam, journeyProgress, notesDue, isBlank } from './store.js';
 import { icon } from './icons.js';
 import { $, esc, fmtClock, fmtDate, dateKey } from './utils.js';
 import { openModal, toast } from './ui.js';
@@ -6,6 +6,7 @@ import * as timer from './timer.js';
 import { checkReminders } from './reminders-engine.js';
 import { subjectById } from './data.js';
 
+import * as home from './views/home.js';
 import * as dashboard from './views/dashboard.js';
 import * as tracker from './views/tracker.js';
 import * as study from './views/study.js';
@@ -24,6 +25,7 @@ import * as contact from './views/contact.js';
 import { initCloud, cloud, onCloudChange } from './cloud.js';
 
 const ROUTES = {
+  home: { title: 'Welcome', icon: 'home', view: home, hidden: true }, // landing page, not in the nav
   dashboard: { title: 'Dashboard', icon: 'home', view: dashboard, group: 'Plan', tab: 'Home' },
   tracker: { title: 'Daily Tracker', icon: 'tracker', view: tracker, group: 'Plan', tab: 'Tracker', sub: 'Plan the day, build habits, review consistency' },
   study: { title: 'Study Hours', icon: 'timer', view: study, group: 'Plan', tab: 'Timer', sub: 'Focus timer, logs and analytics' },
@@ -47,6 +49,7 @@ function renderNav() {
   let html = '';
   let group = '';
   for (const [k, r] of Object.entries(ROUTES)) {
+    if (r.hidden) continue;
     if (r.group !== group) {
       group = r.group;
       html += `<div class="nav-label">${group}</div>`;
@@ -65,7 +68,7 @@ function renderNav() {
 }
 function markActive() {
   const cur = parseHash().route;
-  const tabOf = { magazines: 'news', pyq: 'quiz' }[cur] || cur; // magazines lives under the News tab on mobile, PYQs under Quiz
+  const tabOf = { magazines: 'news', pyq: 'quiz', home: 'dashboard' }[cur] || cur; // magazines lives under the News tab on mobile, PYQs under Quiz
   document.querySelectorAll('[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === cur || (a.closest('#tabbar') && a.dataset.route === tabOf)));
 }
 
@@ -128,9 +131,12 @@ let unmount = null;
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
   const [path, q = ''] = h.split('?');
-  const route = ROUTES[path] ? path : 'dashboard';
+  // The bare site URL shows the landing page to first-time visitors and the dashboard to everyone else.
+  const route = ROUTES[path] ? path : !path && firstVisit() ? 'home' : 'dashboard';
   return { route, params: Object.fromEntries(new URLSearchParams(q)) };
 }
+const firstVisit = () => !S().profile.onboarded && isBlank();
+const LANDING_TITLE = 'YourIASBuddy · Free UPSC preparation: PYQs, notes, quizzes and study planner';
 function navigate() {
   const { route, params } = parseHash();
   const r = ROUTES[route];
@@ -139,7 +145,8 @@ function navigate() {
   const viewEl = $('#view');
   const fresh = viewEl.cloneNode(false); // drop old listeners
   viewEl.replaceWith(fresh);
-  document.title = `${r.title} · YourIASBuddy`;
+  document.title = route === 'home' ? LANDING_TITLE : `${r.title} · YourIASBuddy`;
+  $('#app').classList.toggle('is-landing', route === 'home');
   $('#pageTitle').textContent = r.title;
   $('#pageSub').textContent = r.sub || '';
   markActive();
@@ -178,7 +185,8 @@ function onboarding() {
         p.onboarded = true;
         commit();
         close();
-        navigate();
+        if (location.hash.startsWith('#/dashboard')) navigate();
+        else location.hash = '#/dashboard';
         toast(`Welcome aboard${p.name ? ', ' + p.name : ''}!`, 'good', 'Tip: start a focus session from Study Hours.');
       });
     },
@@ -231,5 +239,11 @@ Promise.race([initCloud(), new Promise((r) => setTimeout(r, 6000))])
   .catch((e) => console.warn(e))
   .finally(() => {
     renderAccountBtn();
-    if (!S().profile.onboarded && !document.querySelector('.modal-backdrop')) onboarding();
+    // Ask for name and exam date on the dashboard only: visitors arriving on the landing page or a deep link explore first.
+    if (!S().profile.onboarded && parseHash().route === 'dashboard' && !document.querySelector('.modal-backdrop')) onboarding();
   });
+// The landing page's "Start preparing" buttons.
+window.addEventListener('yib:onboard', () => {
+  if (S().profile.onboarded) location.hash = '#/dashboard';
+  else if (!document.querySelector('.modal-backdrop')) onboarding();
+});

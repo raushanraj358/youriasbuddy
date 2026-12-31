@@ -1,7 +1,7 @@
 {
   "name": "YourIASBuddy",
   "short_name": "IASBuddy",
-  "description": "Your UPSC CSE study companion: tracker, timer, reminders, notes, resources and AI quizzes.",
+  "description": "Free UPSC CSE preparation: Prelims PYQs with explanations, syllabus notes, practice MCQs, AI quizzes, planner and focus timer.",
   "start_url": "./#/dashboard",
   "display": "standalone",
   "background_color": "#ffffff",
