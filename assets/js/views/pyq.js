@@ -28,7 +28,7 @@ export function mount(el, params, { setSub }) {
     <section class="card vision-card">
       <span class="eyebrow">UPSC CSE Prelims · ${k.label}</span>
       <h2 class="serif" style="font-size:28px;margin:6px 0 8px">Solve the real papers</h2>
-      <p class="hint">Every question from the last ten Prelims papers, ${k.count} a year. Take a full paper against the clock (${k.minutes / 60} hours), or practise ${cfg.kind === 'gs1' ? 'one subject at a time' : 'in short sets'}.</p>
+      <p class="hint">Every question from ten Prelims papers, ${k.count} a year: 2016 and 2018–2026 (UPSC’s website no longer has the 2017 papers). Take a full paper against the clock (${k.minutes / 60} hours), or practise ${cfg.kind === 'gs1' ? 'one subject at a time' : 'in short sets'}.</p>
       <div class="notice info" style="margin-top:14px">${icon('info', 18)}<div style="flex:1">Questions are taken from UPSC's official papers. UPSC removes its answer keys after two months, so <b>the answers and explanations are ours, not UPSC's</b>. Where we aren't sure of an answer, the explanation says so. If something looks wrong, check it against NCERT, Laxmikanth or government sources and <a href="#/contact" style="font-weight:700">tell us</a>.</div></div>
     </section>
 

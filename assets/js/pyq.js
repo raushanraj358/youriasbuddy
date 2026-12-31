@@ -38,7 +38,7 @@ export const PAPER_KINDS = {
   csat: { label: 'CSAT (Paper II)', short: 'CSAT', count: 80, minutes: 120, mode: 'csat' },
 };
 
-// Official question papers on upsc.gov.in. UPSC doesn't host the 2017 papers any more, so the last ten years are 2016 and 2018–2026.
+// Official question papers on upsc.gov.in. UPSC doesn't host the 2017 papers any more, so the ten papers are 2016 and 2018–2026.
 const SOURCES = {
   '2026-gs1': 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-I_25052026.pdf',
   '2026-csat': 'https://www.upsc.gov.in/uploads/2026/07/QP_CSP_2026_GENERAL_STUDIES_PAPER-II_25052026.pdf',
