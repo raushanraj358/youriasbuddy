@@ -126,6 +126,40 @@ function renderTimerChip() {
   chip.innerHTML = `<span class="pulse"></span>${fmtClock(ms)}<span style="opacity:.6;font-family:var(--font);font-size:12px">${esc(label)}</span>`;
 }
 
+/* ---------- Backup prompt for guests ---------- */
+// Guests' progress lives only in this browser. Once they have something worth keeping, suggest a free sign-in.
+// "Not now" snoozes it for 7 days on this device (localStorage, not synced: it only matters while signed out).
+const NUDGE_KEY = 'yib:nudge';
+const NUDGE_SNOOZE = 7 * 864e5;
+function worthBackingUp() {
+  const st = S();
+  const mins = (st.sessions || []).reduce((a, x) => a + (x.minutes || 0), 0);
+  const tasks = Object.values(st.tasks || {}).reduce((a, l) => a + (l?.length || 0), 0);
+  return mins >= 60 || (st.quizzes || []).length >= 1 || (st.notes || []).length >= 1 || tasks >= 1 || Object.keys(st.syllabus?.status || {}).length >= 3;
+}
+function renderNudge() {
+  const box = $('#nudge');
+  const c = cloud();
+  const snoozed = Date.now() - Number(localStorage.getItem(NUDGE_KEY) || 0) < NUDGE_SNOOZE;
+  const show = c.configured && !c.user && !snoozed && parseHash().route !== 'home' && parseHash().route !== 'profile' && worthBackingUp();
+  if (!show) {
+    box.innerHTML = '';
+    return;
+  }
+  if (box.firstChild) return; // already showing
+  box.innerHTML = `
+    <div class="nudge" role="status">
+      <span class="nudge-ico">${icon('cloud', 18)}</span>
+      <div class="nudge-text"><b>Back up your progress? Sign in free.</b><span>Right now it's saved only in this browser. Signing in keeps it safe and synced across your phone, tablet and laptop.</span></div>
+      <a class="btn sm accent" href="#/profile">Sign in free</a>
+      <button class="btn sm ghost" data-nudge-later>Not now</button>
+    </div>`;
+  box.querySelector('[data-nudge-later]').addEventListener('click', () => {
+    localStorage.setItem(NUDGE_KEY, String(Date.now()));
+    renderNudge();
+  });
+}
+
 /* ---------- Router ---------- */
 let unmount = null;
 function parseHash() {
@@ -150,6 +184,7 @@ function navigate() {
   $('#pageTitle').textContent = r.title;
   $('#pageSub').textContent = r.sub || '';
   markActive();
+  renderNudge();
   unmount = r.view.mount(fresh, params, { setSub: (t) => ($('#pageSub').textContent = t) });
   window.scrollTo({ top: 0 });
 }
@@ -201,7 +236,7 @@ applyTheme();
 renderTimerChip();
 renderAccountBtn();
 navigate();
-onCloudChange(renderAccountBtn);
+onCloudChange(() => { renderAccountBtn(); renderNudge(); });
 // Cloud data replaced what was on this device (sign-in on a new device, edits from another device, sign-out).
 window.addEventListener('yib:datareplaced', () => {
   renderNav();
@@ -216,6 +251,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderThem
 let lastNavDue = notesDue().length;
 subscribe(() => {
   renderCountdown();
+  renderNudge();
   renderTimerChip();
   renderAccountBtn();
   const due = notesDue().length;

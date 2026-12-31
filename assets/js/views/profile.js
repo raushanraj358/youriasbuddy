@@ -31,7 +31,7 @@ export function mount(el) {
     if (!c.user) {
       return `<div class="card">
         <div class="card-head"><h3>${icon('cloud', 17)} Save your progress</h3><span class="tag">Guest</span></div>
-        <p class="muted" style="margin-bottom:14px">Sign in to keep your hours, tasks, notes and quiz history safe and synced across your phone and laptop. It's free, with no password to remember.</p>
+        <p class="muted" style="margin-bottom:14px">Sign in to keep your hours, tasks, notes and quiz history safe and synced across your phone, tablet and laptop. It's free, with no password to remember.</p>
         ${sentTo ? `<div class="notice info" style="background:var(--good-soft);border-color:transparent">${icon('mail', 18)}<div><b>Check your inbox.</b><br>We sent a sign-in link to <b>${esc(sentTo)}</b>. Open it on this device. It may take a minute (check spam too).<br><button class="btn sm ghost" data-resend style="margin-top:8px;padding-left:0">Use a different email</button></div></div>`
         : `<div class="stack">
           ${c.googleAuth ? `<button class="btn primary lg block" data-google>${googleLogo()} Continue with Google</button>` : ''}

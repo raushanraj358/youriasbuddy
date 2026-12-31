@@ -942,3 +942,30 @@ a.chip { text-decoration: none; }
   .lp-final h3 { font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .lp-hero::before, .lp-skel { animation: none; } }
+/* Landing on tablets: a compact countdown beside its note, and the four numbers in one row. */
+@media (min-width: 561px) and (max-width: 980px) {
+  .lp-count { display: grid; grid-template-columns: auto 1fr; column-gap: 26px; align-items: center; padding: 22px 24px; }
+  .lp-count .l { grid-column: 1 / -1; }
+  .lp-count .n { grid-row: 2 / 4; font-size: 84px; }
+  .lp-count .d { margin-top: 0; align-self: end; }
+  .lp-count-note { margin-top: 8px; padding-top: 8px; align-self: start; }
+}
+@media (min-width: 700px) and (max-width: 980px) {
+  .lp-stats { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .lp-stat { padding: 16px; }
+  .lp-stat b { font-size: 36px; }
+}
+
+/* ---------- Backup prompt for guests (app.js renderNudge) ---------- */
+#nudge { padding: 0 36px; max-width: 1360px; width: 100%; }
+#nudge:empty { display: none; }
+.nudge { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 6px; border-radius: 16px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); animation: pop .3s ease both; }
+.nudge-ico { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.nudge-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.nudge-text span { color: var(--ink-2); }
+@media (max-width: 980px) { #nudge { padding: 0 16px; } }
+@media (max-width: 560px) {
+  .nudge { flex-wrap: wrap; }
+  .nudge-text { flex-basis: calc(100% - 48px); }
+  .nudge .btn { flex: 1; justify-content: center; }
+}

@@ -12,7 +12,7 @@ const STATS = [
   ['1,800', 'real UPSC Prelims questions', 'GS I + CSAT, 2016–2026'],
   ['3,780', 'practice MCQs', '30 for every syllabus topic'],
   ['126', 'syllabus topics', 'with crisp key notes'],
-  ['₹0', 'forever free', 'no sign-up needed'],
+  ['₹0', 'forever free', 'start without an account'],
 ];
 
 const FEATURES = [
@@ -34,7 +34,7 @@ const STEPS = [
 
 const FAQ = [
   ['Is YourIASBuddy really free?', 'Yes. Everything is free, including the PYQs, notes and quizzes. AI quizzes have a small daily allowance so the service stays free for everyone.'],
-  ['Do I need to create an account?', 'No. Open the app and start. Your progress stays on this device. Sign in later only if you want it synced across your phone and laptop.'],
+  ['Do I need to create an account?', 'No. Open the app and start: your progress is saved on this device. Sign in (free) to back it up and sync it across your phone, tablet and laptop, so clearing your browser won’t lose it.'],
   ['Are the PYQ answers official?', 'The questions are copied exactly from UPSC’s official papers. The answers and explanations are ours, and any we are unsure of are clearly marked.'],
   ['Does it work in Hindi?', 'AI quizzes and answers can be generated in Hindi. The static notes and question banks are in English for now.'],
 ];
@@ -62,7 +62,7 @@ export function mount(el) {
   <div class="lp">
     <section class="lp-hero">
       <div class="lp-hero-main">
-        <div class="lp-pill"><span class="lp-dot"></span>Free · No sign-up · Built for UPSC CSE</div>
+        <div class="lp-pill"><span class="lp-dot"></span>Free · Start without signing up · Built for UPSC CSE</div>
         <h2>Your UPSC preparation, <br>finally in <em>one calm place.</em></h2>
         <p class="lead">Ten years of real Prelims papers, notes for every syllabus topic, thousands of practice MCQs and a planner that keeps you consistent. Everything an aspirant needs, at zero cost.</p>
         <div class="lp-cta">
@@ -70,9 +70,9 @@ export function mount(el) {
           <a class="btn lg lp-btn-ghost" href="#lp-try" data-scroll="lp-try">${icon('target', 18)} Try today’s real PYQ</a>
         </div>
         <ul class="lp-trust">
-          <li>${icon('check', 15)} Works without an account</li>
+          <li>${icon('check', 15)} Progress saved on your device</li>
           <li>${icon('check', 15)} Your data stays private</li>
-          <li>${icon('check', 15)} Phone and laptop</li>
+          <li>${icon('check', 15)} Phone, tablet and laptop</li>
         </ul>
       </div>
       <aside class="lp-count" aria-label="Countdown to Prelims">
@@ -136,7 +136,7 @@ export function mount(el) {
     <section class="lp-final">
       <div>
         <h3>Start today. Your future self will thank you.</h3>
-        <p>It takes ten seconds and no sign-up. ${cloudConfigured() ? 'Sign in any time to sync across devices.' : ''}</p>
+        <p>It takes ten seconds and you can start without an account. ${cloudConfigured() ? 'Sign in free any time to back up your progress.' : ''}</p>
       </div>
       <div class="lp-cta">
         <button class="btn accent lg" data-start>${icon('arrow', 18)} Start preparing free</button>
